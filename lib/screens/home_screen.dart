@@ -40,27 +40,28 @@ class HomeScreen extends StatelessWidget {
               ),
               child: Column(
                 children: [
-                  const CircleAvatar(
-                    radius: 46,
-                    backgroundColor: kKuning,
-                    child: CircleAvatar(
-                      radius: 40,
-                      backgroundColor: Colors.white,
-                      child: Icon(Icons.storefront, size: 42, color: kHijau),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Kepasar',
-                    style: TextStyle(
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
                       color: Colors.white,
-                      fontSize: 36,
-                      fontWeight: FontWeight.bold,
+                      borderRadius: BorderRadius.circular(32),
+                      border: Border.all(color: kKuning, width: 5),
+                    ),
+                    child: Image.asset(
+                      'assets/images/logo-kepasar.png',
+                      height: 150,
+                      errorBuilder: (context, error, stack) => const Icon(
+                        Icons.storefront,
+                        size: 80,
+                        color: kHijau,
+                      ),
                     ),
                   ),
+                  const SizedBox(height: 16),
                   const Text(
                     'Pasar UMKM Jambi dalam Genggaman',
-                    style: TextStyle(color: Colors.white70),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.white, fontSize: 16),
                   ),
                   const SizedBox(height: 20),
                   FilledButton.icon(
