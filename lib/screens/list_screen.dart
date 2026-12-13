@@ -8,14 +8,23 @@ import '../widgets/umkm_card.dart';
 import 'form_screen.dart';
 
 class ListScreen extends StatefulWidget {
-  const ListScreen({super.key});
+  const ListScreen({super.key, this.kataAwal = ''});
+
+  /// Kata pencarian yang dikirim dari halaman Beranda (boleh kosong).
+  final String kataAwal;
 
   @override
   State<ListScreen> createState() => _ListScreenState();
 }
 
 class _ListScreenState extends State<ListScreen> {
-  final TextEditingController _cari = TextEditingController();
+  late final TextEditingController _cari;
+
+  @override
+  void initState() {
+    super.initState();
+    _cari = TextEditingController(text: widget.kataAwal);
+  }
 
   @override
   void dispose() {
@@ -36,7 +45,8 @@ class _ListScreenState extends State<ListScreen> {
         final data = p.tampil;
         if (data.isEmpty) {
           return const KeadaanKosong(
-            pesan: 'Belum ada UMKM yang cocok.\nCoba ganti kata kunci atau kategori.',
+            pesan:
+                'Belum ada UMKM yang cocok.\nCoba ganti kata kunci atau kategori.',
             ikon: Icons.search_off,
           );
         }
