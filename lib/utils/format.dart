@@ -7,3 +7,16 @@ String normalisasiWa(String input) {
   }
   return angka;
 }
+
+/// Mengubah angka menjadi format rupiah. Contoh: 100000 menjadi "Rp100.000".
+String rupiah(int angka) {
+  final s = angka.toString();
+  final buf = StringBuffer();
+  for (var i = 0; i < s.length; i++) {
+    if (i > 0 && (s.length - i) % 3 == 0) {
+      buf.write('.');
+    }
+    buf.write(s[i]);
+  }
+  return 'Rp$buf';
+}

@@ -6,6 +6,13 @@ class Umkm {
   final String alamat;
   final String deskripsi;
   final String whatsapp;
+
+  /// Jalur foto: diawali "assets/" untuk foto bawaan aplikasi,
+  /// atau jalur file untuk foto yang dipilih dari galeri.
+  final String foto;
+
+  /// Tautan postingan lengkap di blog Kepasar (boleh kosong).
+  final String linkBlog;
   final bool favorit;
 
   const Umkm({
@@ -16,6 +23,8 @@ class Umkm {
     required this.alamat,
     required this.deskripsi,
     required this.whatsapp,
+    this.foto = '',
+    this.linkBlog = '',
     this.favorit = false,
   });
 
@@ -27,6 +36,8 @@ class Umkm {
     String? alamat,
     String? deskripsi,
     String? whatsapp,
+    String? foto,
+    String? linkBlog,
     bool? favorit,
   }) {
     return Umkm(
@@ -37,6 +48,8 @@ class Umkm {
       alamat: alamat ?? this.alamat,
       deskripsi: deskripsi ?? this.deskripsi,
       whatsapp: whatsapp ?? this.whatsapp,
+      foto: foto ?? this.foto,
+      linkBlog: linkBlog ?? this.linkBlog,
       favorit: favorit ?? this.favorit,
     );
   }
@@ -50,6 +63,8 @@ class Umkm {
       'alamat': alamat,
       'deskripsi': deskripsi,
       'whatsapp': whatsapp,
+      'foto': foto,
+      'link_blog': linkBlog,
       'favorit': favorit ? 1 : 0,
     };
   }
@@ -63,6 +78,8 @@ class Umkm {
       alamat: map['alamat'] as String,
       deskripsi: map['deskripsi'] as String,
       whatsapp: map['whatsapp'] as String,
+      foto: (map['foto'] as String?) ?? '',
+      linkBlog: (map['link_blog'] as String?) ?? '',
       favorit: (map['favorit'] as int? ?? 0) == 1,
     );
   }
