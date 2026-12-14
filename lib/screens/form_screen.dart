@@ -1,10 +1,15 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
 import '../models/umkm.dart';
 import '../providers/umkm_provider.dart';
 import '../utils/format.dart';
 import '../utils/konstanta.dart';
+import '../widgets/foto_umkm.dart';
 
 /// Form tambah (umkm == null) atau ubah (umkm != null).
 class FormScreen extends StatefulWidget {
@@ -24,6 +29,7 @@ class _FormScreenState extends State<FormScreen> {
   late final TextEditingController _wa;
   late String _kategori;
   late String _daerah;
+  late String _foto;
   bool _menyimpan = false;
 
   bool get _modeUbah => widget.umkm != null;
@@ -38,6 +44,7 @@ class _FormScreenState extends State<FormScreen> {
     _wa = TextEditingController(text: u?.whatsapp ?? '');
     _kategori = u?.kategori ?? kKategori.first;
     _daerah = u?.daerah ?? kDaerah.first;
+    _foto = u?.foto ?? '';
   }
 
   @override
@@ -47,6 +54,29 @@ class _FormScreenState extends State<FormScreen> {
     _deskripsi.dispose();
     _wa.dispose();
     super.dispose();
+  }
+
+  /// Memilih foto dari galeri lalu menyalinnya ke penyimpanan aplikasi.
+  Future<void> _pilihFoto() async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final picker = ImagePicker();
+      final hasil = await picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1200,
+        imageQuality: 85,
+      );
+      if (hasil == null) return;
+      final folder = await getApplicationDocumentsDirectory();
+      final namaFile = 'foto_${DateTime.now().millisecondsSinceEpoch}.jpg';
+      final salinan = await File(hasil.path).copy('${folder.path}/$namaFile');
+      if (!mounted) return;
+      setState(() => _foto = salinan.path);
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('Gagal memilih foto: $e')),
+      );
+    }
   }
 
   Future<void> _simpan() async {
@@ -62,6 +92,8 @@ class _FormScreenState extends State<FormScreen> {
       alamat: _alamat.text.trim(),
       deskripsi: _deskripsi.text.trim(),
       whatsapp: normalisasiWa(_wa.text),
+      foto: _foto,
+      linkBlog: widget.umkm?.linkBlog ?? '',
       favorit: widget.umkm?.favorit ?? false,
     );
     final ok = _modeUbah ? await provider.ubah(data) : await provider.tambah(data);
@@ -92,6 +124,34 @@ class _FormScreenState extends State<FormScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: SizedBox(
+                height: 180,
+                child: FotoUmkm(path: _foto),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _pilihFoto,
+                    icon: const Icon(Icons.photo_library),
+                    label: Text(_foto.isEmpty ? 'Pilih foto' : 'Ganti foto'),
+                  ),
+                ),
+                if (_foto.isNotEmpty) ...[
+                  const SizedBox(width: 8),
+                  IconButton(
+                    tooltip: 'Hapus foto',
+                    onPressed: () => setState(() => _foto = ''),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 16),
             TextFormField(
               controller: _nama,
               decoration: const InputDecoration(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/umkm_provider.dart';
@@ -44,146 +45,204 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<UmkmProvider>();
-    final unggulan = provider.semua.take(3).toList();
+    final pilihan = provider.semua.take(4).toList();
 
-    return Scaffold(
-      backgroundColor: kKrem,
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _Hero(
-              pencarian: _pencarian,
-              onCari: _cari,
-              onJelajahi: () => _bukaDaftar(),
-            ),
-            const SizedBox(height: 14),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const _Judul(
-                    'Jelajahi Kategori',
-                    'Pilih jenis lapak yang kamu cari',
-                  ),
-                  const SizedBox(height: 12),
-                  GridView.count(
-                    padding: EdgeInsets.zero,
-                    crossAxisCount: 2,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 600 / 640,
-                    children: kKategori.map((k) {
-                      return InkWell(
-                        borderRadius: BorderRadius.circular(16),
-                        onTap: () => _bukaDaftar(kategori: k),
-                        child: Image.asset(
-                          kGambarKategori[k]!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stack) => Container(
-                            color: kKuning.withAlpha(80),
-                            alignment: Alignment.center,
-                            child: Text(k),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: kKrem,
+        body: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Bar putih dengan logo kecil, seperti di website Kepasar.
+              Container(
+                color: Colors.white,
+                padding: EdgeInsets.fromLTRB(
+                    16, MediaQuery.of(context).padding.top + 8, 8, 8),
+                child: Row(
+                  children: [
+                    Image.asset(
+                      'assets/images/logo-header.png',
+                      height: 40,
+                      errorBuilder: (context, error, stack) => const Text(
+                        'Kepasar',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: kHijauTua,
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      tooltip: 'Cari',
+                      icon: const Icon(Icons.search, color: kHijauTua),
+                      onPressed: () => _bukaDaftar(),
+                    ),
+                  ],
+                ),
+              ),
+              // Menu kategori berwarna hijau, seperti menu di website.
+              Container(
+                color: kHijau,
+                height: 48,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  children: ['Semua', ...kKategori].map((k) {
+                    return TextButton(
+                      style:
+                          TextButton.styleFrom(foregroundColor: Colors.white),
+                      onPressed: () => _bukaDaftar(kategori: k),
+                      child: Text(k == 'Semua' ? 'UMKM Jambi' : k),
+                    );
+                  }).toList(),
+                ),
+              ),
+              _Hero(pencarian: _pencarian, onCari: _cari),
+              const SizedBox(height: 14),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const _Judul(
+                      'Jelajahi Kategori',
+                      'Pilih jenis lapak yang kamu cari',
+                    ),
+                    const SizedBox(height: 12),
+                    GridView.count(
+                      padding: EdgeInsets.zero,
+                      crossAxisCount: 2,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: 600 / 640,
+                      children: kKategori.map((k) {
+                        return InkWell(
+                          borderRadius: BorderRadius.circular(16),
+                          onTap: () => _bukaDaftar(kategori: k),
+                          child: Image.asset(
+                            kGambarKategori[k]!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stack) => Container(
+                              color: kKuning.withAlpha(80),
+                              alignment: Alignment.center,
+                              child: Text(k),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: _Judul(
+                            'UMKM Pilihan',
+                            'Usaha lokal yang bergabung di Kepasar',
                           ),
                         ),
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: 24),
-                  const _Judul(
-                    'UMKM Pilihan',
-                    'Contoh usaha lokal yang bergabung di Kepasar',
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            if (provider.status == StatusData.memuat)
-              const Padding(
-                padding: EdgeInsets.all(24),
-                child: Center(child: CircularProgressIndicator()),
-              )
-            else if (unggulan.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(24),
-                child: Center(child: Text('Belum ada UMKM.')),
-              )
-            else
-              ...unggulan.map((u) => UmkmCard(umkm: u)),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: TextButton(
-                onPressed: () => _bukaDaftar(),
-                child: const Text('Lihat semua UMKM →'),
-              ),
-            ),
-            Container(
-              margin: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: kKuning,
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Punya Usaha di Jambi?',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: kHijauTua,
+                        TextButton(
+                          onPressed: () => _bukaDaftar(),
+                          child: const Text('Lihat semua'),
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Kenalkan usahamu ke lebih banyak pembeli di Kepasar.',
-                    style: TextStyle(color: kHijauTua),
-                  ),
-                  const SizedBox(height: 14),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 8,
-                    children: [
-                      FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: kHijauTua,
-                          foregroundColor: Colors.white,
-                        ),
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => const FormScreen()),
-                          );
-                        },
-                        icon: const Icon(Icons.add_business),
-                        label: const Text('Gabung Sekarang'),
+                    const SizedBox(height: 12),
+                    if (provider.status == StatusData.memuat)
+                      const Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Center(child: CircularProgressIndicator()),
+                      )
+                    else if (pilihan.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Center(child: Text('Belum ada UMKM.')),
+                      )
+                    else
+                      GridView.count(
+                        padding: EdgeInsets.zero,
+                        crossAxisCount: 2,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 12,
+                        childAspectRatio: 0.78,
+                        children:
+                            pilihan.map((u) => UmkmKartuFoto(umkm: u)).toList(),
                       ),
-                      OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: kHijauTua,
-                          side: const BorderSide(color: kHijauTua),
-                        ),
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => const FavoritScreen()),
-                          );
-                        },
-                        icon: const Icon(Icons.favorite_border),
-                        label: const Text('Favorit'),
-                      ),
-                    ],
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: kKuning,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Punya Usaha di Jambi?',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: kHijauTua,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Kenalkan usahamu ke lebih banyak pembeli di Kepasar.',
+                      style: TextStyle(color: kHijauTua),
+                    ),
+                    const SizedBox(height: 14),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 8,
+                      children: [
+                        FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: kHijauTua,
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (_) => const FormScreen()),
+                            );
+                          },
+                          icon: const Icon(Icons.add_business),
+                          label: const Text('Gabung Sekarang'),
+                        ),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: kHijauTua,
+                            side: const BorderSide(color: kHijauTua),
+                          ),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (_) => const FavoritScreen()),
+                            );
+                          },
+                          icon: const Icon(Icons.favorite_border),
+                          label: const Text('Favorit'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -217,22 +276,17 @@ class _Judul extends StatelessWidget {
 }
 
 class _Hero extends StatelessWidget {
-  const _Hero({
-    required this.pencarian,
-    required this.onCari,
-    required this.onJelajahi,
-  });
+  const _Hero({required this.pencarian, required this.onCari});
 
   final TextEditingController pencarian;
   final VoidCallback onCari;
-  final VoidCallback onJelajahi;
 
   @override
   Widget build(BuildContext context) {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        // Lapisan kuning di belakang, sedikit lebih rendah dari hijau.
+        // Lapisan kuning di belakang, sedikit lebih rendah dari lapisan hijau.
         Positioned(
           left: 0,
           right: 0,
@@ -247,12 +301,7 @@ class _Hero extends StatelessWidget {
           clipper: _GelombangClipper(),
           child: Container(
             width: double.infinity,
-            padding: EdgeInsets.fromLTRB(
-              20,
-              MediaQuery.of(context).padding.top + 20,
-              20,
-              72,
-            ),
+            padding: const EdgeInsets.fromLTRB(20, 32, 20, 72),
             decoration: const BoxDecoration(
               gradient: LinearGradient(
                 colors: [kHijauTua, kHijau],
@@ -262,39 +311,21 @@ class _Hero extends StatelessWidget {
             ),
             child: Column(
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 20, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: kKuning, width: 4),
-                  ),
-                  child: Image.asset(
-                    'assets/images/logo-kepasar.png',
-                    height: 90,
-                    errorBuilder: (context, error, stack) => const Icon(
-                      Icons.storefront,
-                      size: 60,
-                      color: kHijau,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
                 const Text(
                   'Temukan UMKM Jambi di Satu Tempat',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 28,
+                    fontSize: 30,
                     fontWeight: FontWeight.bold,
                     height: 1.15,
                   ),
                 ),
                 const SizedBox(height: 10),
                 const Text(
-                  'Pasar digital yang mempertemukan UMKM Jambi dengan pembeli. '
-                  'Jelajahi usaha lokal dan pesan langsung lewat WhatsApp.',
+                  'Kepasar adalah pasar digital yang mempertemukan UMKM Jambi '
+                  'dengan pembeli. Jelajahi produk lokal dan pesan langsung '
+                  'lewat WhatsApp.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.white70),
                 ),
@@ -334,13 +365,6 @@ class _Hero extends StatelessWidget {
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(height: 14),
-                TextButton.icon(
-                  style: TextButton.styleFrom(foregroundColor: kKuning),
-                  onPressed: onJelajahi,
-                  icon: const Icon(Icons.arrow_forward),
-                  label: const Text('Jelajahi semua UMKM Jambi'),
                 ),
               ],
             ),
