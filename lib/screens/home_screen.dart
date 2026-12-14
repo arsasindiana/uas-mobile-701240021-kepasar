@@ -142,7 +142,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         const Expanded(
                           child: _Judul(
                             'UMKM Pilihan',
-                            'Usaha lokal yang bergabung di Kepasar',
+                            'Usaha lokal di Kepasar',
                           ),
                         ),
                         TextButton(
@@ -344,7 +344,7 @@ class _Hero extends StatelessWidget {
                           textInputAction: TextInputAction.search,
                           onSubmitted: (_) => onCari(),
                           decoration: const InputDecoration(
-                            hintText: 'Cari UMKM, produk, atau kategori...',
+                            hintText: 'Cari UMKM atau produk...',
                             border: InputBorder.none,
                             contentPadding: EdgeInsets.symmetric(
                                 horizontal: 14, vertical: 12),
