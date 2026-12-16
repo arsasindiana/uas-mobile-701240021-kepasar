@@ -88,7 +88,7 @@ Aplikasi tidak memerlukan konfigurasi API atau Firebase.
 
 ## Unduh dan tonton
 
-- **APK release:** segera (GitHub Releases, tag `v1.0.0`)
+- **APK release:** [Kepasar_701240021_v1.0.0.apk](https://github.com/arsasindiana/uas-mobile-701240021-kepasar/releases/download/v1.0.0/Kepasar_701240021_v1.0.0.apk)
 - **Video penjelasan:** segera
 
 ## Sumber aset
